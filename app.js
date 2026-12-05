@@ -401,7 +401,8 @@
     layDuAn().then(function () { return timCan(duAn, loai, key); }).then(function (o) {
       var r = o.r, j = o.j;
       if (!r) return go('#/kq/' + encodeURIComponent(duAn) + '/' + loai, true);
-      var coCv = coCanva(j, loai), chiAnhCan = !coCv || !r.coCanva && r.coAnh;
+      // Tab Ảnh Canva luôn có (trừ Thuê chung cư). Quản trị: tab trống Canva thì mở sẵn Ảnh căn. Sale: Canva hiện lời nhắn liên hệ admin.
+      var coTabCv = loai !== 'thueCC', chiAnhCan = !coTabCv || coCanva(j, loai) && !r.coCanva && r.coAnh;
       if (chiAnhCan || S.ct.key !== key) S.ct = { key: key, tab: chiAnhCan ? 'can' : 'canva', idx: 0 };
       var nh = j.nhan || {};
       function dong(k, v) { return v ? '<span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span>' : ''; }
@@ -416,7 +417,7 @@
         '<main class="dt-body"><div class="row-sb" style="align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#55617A">Mã check</span>' +
         '<span style="font-size:26px;font-weight:800;letter-spacing:.1em;color:#0B3A82">' + esc(r.maCheck || '—') + '</span></div>' +
         '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:22px;font-weight:800;color:#0B3A82">' + giaText(r.gia, j.donVi) + '</span>' + (r.phi ? '<span class="tag or" style="font-size:12px;font-weight:700">' + esc(r.phi) + '</span>' : '') + '</div></div>' +
-        '<div class="seg' + (coCv ? '' : ' one') + '" role="group" aria-label="Chọn loại ảnh">' + (coCv ? '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>' : '') +
+        '<div class="seg' + (coTabCv ? '' : ' one') + '" role="group" aria-label="Chọn loại ảnh">' + (coTabCv ? '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>' : '') +
         '<button type="button" data-seg="can" aria-pressed="' + (S.ct.tab === 'can') + '">Ảnh căn</button></div>' +
         '<div id="ctAnh"></div><div class="info">' + info + '</div><div class="lockline">' + IC.lock + '<span>' + lock + '</span></div>' +
         '<span style="font-size:12px;color:#55617A;text-align:center">Cập nhật lúc ' + esc(new Date(j.capNhat || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) + '</span></main>' +
@@ -429,6 +430,12 @@
     var el = document.getElementById('ctAnh'); if (!el) return;
     var r = S.ct.r, co = S.ct.tab === 'canva' ? r.coCanva : r.coAnh;
     var oTrong = function (t) { return '<div class="big-img img-ph none" style="height:340px">' + (S.ct.tab === 'canva' ? IC.doc : IC.image) + '<span>' + t + '</span></div>'; };
+    if (S.ct.tab === 'canva' && !coCanva(S.ct.j, S.ct.loai)) { // Sale: ảnh Canva có mã căn thật → nhắn liên hệ admin
+      var lh = String(S.ct.j.lienHe || ''), sdt = (lh.match(/0\d{9,10}/) || [''])[0];
+      S.ct.src = '';
+      el.innerHTML = oTrong('Liên hệ admin ' + (sdt ? '<a href="tel:' + sdt + '" style="color:#0B3A82;font-weight:700">' + sdt + '</a>' : esc(lh)) + ' cung cấp ảnh chỉ căn');
+      return;
+    }
     if (!co) { el.innerHTML = oTrong('Ảnh đang cập nhật'); return; }
     el.innerHTML = oTrong('Đang tải ảnh…');
     layDsAnh(S.ct.duAn, S.ct.loai, r.key).then(function (ds) {
