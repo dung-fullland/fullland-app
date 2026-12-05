@@ -336,7 +336,7 @@
   function veDsKQ(duAn, loai) {
     var man = 'kq|' + duAn + '|' + loai, c = S.data['traKQ|' + duAn + '|' + loai];
     if (!c) return;
-    var j = c.d, rows = locRows(man, j.rows, j.donVi, true), chiAnhCan = loai === 'thueCC';
+    var j = c.d, rows = locRows(man, j.rows, j.donVi, true), chiAnhCan = !coCanva(j, loai);
     document.getElementById('kqCount').textContent = rows.length + ' căn';
     var html = rows.length ? rows.map(function (r) {
       var ma = laQT() && r.maCan ? r.maCan : r.maCanMG;
@@ -389,6 +389,9 @@
     ].filter(Boolean).join('\n');
   }
 
+  // Ảnh Canva có mã căn thật: chỉ hiện khi máy chủ cho phép (Sale không xem). Thuê chung cư không có ảnh Canva.
+  function coCanva(j, loai) { return loai !== 'thueCC' && j.xemCanva !== false; }
+
   // ============================ MÀN CHI TIẾT CĂN ============================
   function timCan(duAn, loai, key) {
     var nguon = key.charAt(0) === 'h' ? 'traHang' : 'traKQ';
@@ -398,7 +401,7 @@
     layDuAn().then(function () { return timCan(duAn, loai, key); }).then(function (o) {
       var r = o.r, j = o.j;
       if (!r) return go('#/kq/' + encodeURIComponent(duAn) + '/' + loai, true);
-      var chiAnhCan = loai === 'thueCC' || !r.coCanva && r.coAnh;
+      var coCv = coCanva(j, loai), chiAnhCan = !coCv || !r.coCanva && r.coAnh;
       if (chiAnhCan || S.ct.key !== key) S.ct = { key: key, tab: chiAnhCan ? 'can' : 'canva', idx: 0 };
       var nh = j.nhan || {};
       function dong(k, v) { return v ? '<span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span>' : ''; }
@@ -413,7 +416,7 @@
         '<main class="dt-body"><div class="row-sb" style="align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#55617A">Mã check</span>' +
         '<span style="font-size:26px;font-weight:800;letter-spacing:.1em;color:#0B3A82">' + esc(r.maCheck || '—') + '</span></div>' +
         '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:22px;font-weight:800;color:#0B3A82">' + giaText(r.gia, j.donVi) + '</span>' + (r.phi ? '<span class="tag or" style="font-size:12px;font-weight:700">' + esc(r.phi) + '</span>' : '') + '</div></div>' +
-        '<div class="seg' + (loai === 'thueCC' ? ' one' : '') + '" role="group" aria-label="Chọn loại ảnh">' + (loai === 'thueCC' ? '' : '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>') +
+        '<div class="seg' + (coCv ? '' : ' one') + '" role="group" aria-label="Chọn loại ảnh">' + (coCv ? '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>' : '') +
         '<button type="button" data-seg="can" aria-pressed="' + (S.ct.tab === 'can') + '">Ảnh căn</button></div>' +
         '<div id="ctAnh"></div><div class="info">' + info + '</div><div class="lockline">' + IC.lock + '<span>' + lock + '</span></div>' +
         '<span style="font-size:12px;color:#55617A;text-align:center">Cập nhật lúc ' + esc(new Date(j.capNhat || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) + '</span></main>' +
