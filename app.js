@@ -100,7 +100,26 @@
   function layBang(action, duAn, loai, lamMoi) {
     var k = action + '|' + duAn + '|' + loai, c = S.data[k];
     if (c && !lamMoi && Date.now() - c.t < DU_LIEU_GIAY * 1000) return Promise.resolve(c.d);
-    return api(action, { duAn: duAn, loai: loai, lamMoi: !!lamMoi }).then(function (j) { S.data[k] = { t: Date.now(), d: j }; return j; });
+    return api(action, { duAn: duAn, loai: loai, lamMoi: !!lamMoi }).then(function (j) {
+      S.data[k] = { t: Date.now(), d: j };
+      if (j.cu) lamMoiNen(action, duAn, loai); // máy chủ trả bản cũ để hiện ngay → lấy bản mới ở nền
+      return j;
+    });
+  }
+  // Đọc bản mới nhất ở nền; chỉ vẽ lại danh sách khi dữ liệu thật sự thay đổi.
+  function lamMoiNen(action, duAn, loai) {
+    var k = action + '|' + duAn + '|' + loai;
+    S.nen = S.nen || {};
+    if (S.nen[k]) return;
+    S.nen[k] = true;
+    api(action, { duAn: duAn, loai: loai, lamMoi: true }).then(function (j) {
+      var cu = S.data[k];
+      S.data[k] = { t: Date.now(), d: j };
+      if (cu && JSON.stringify(cu.d.rows) === JSON.stringify(j.rows)) return;
+      var h = location.hash, duoi = '/' + encodeURIComponent(duAn) + '/' + loai;
+      if (action === 'traKQ' && h === '#/kq' + duoi && document.getElementById('kqList')) veDsKQ(duAn, loai);
+      if (action === 'traHang' && h === '#/hang' + duoi && document.getElementById('hgTbl')) veBangHang(duAn, loai);
+    }).catch(function () { /* giữ bản đang hiện */ }).then(function () { delete S.nen[k]; });
   }
   function layDsAnh(duAn, loai, key) {
     var k = duAn + '|' + loai + '|' + key;
