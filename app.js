@@ -208,9 +208,43 @@
   }
 
   // ============================ MÀN 0: ĐĂNG NHẬP ============================
+  // ===== Cài app: nhận biết trình duyệt trong Zalo/Facebook (Google chặn đăng nhập Gmail ở đó) và hướng dẫn thêm vào màn hình chính =====
+  var UA = navigator.userAgent || '';
+  var LA_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var LA_ANDROID = /Android/i.test(UA);
+  function trongApp() {
+    var m = UA.match(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|musical_ly|BytedanceWebview|Line\//i);
+    if (m) return /zalo/i.test(m[0]) ? 'Zalo' : /line/i.test(m[0]) ? 'Line' : /instagram/i.test(m[0]) ? 'Instagram' : /musical|byte/i.test(m[0]) ? 'TikTok' : 'Facebook';
+    return LA_ANDROID && /; wv\)/.test(UA) ? 'ứng dụng khác' : '';
+  }
+  function daCai() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  var moiCai = null; // sự kiện cài app của Chrome Android
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); moiCai = e; var o = document.getElementById('caiApp'); if (o) o.outerHTML = khungCaiApp(); });
+  window.addEventListener('appinstalled', function () { moiCai = null; var o = document.getElementById('caiApp'); if (o) o.remove(); });
+  function linkGoc() { return location.origin + location.pathname; }
+  function khungCaiApp() {
+    var app = trongApp();
+    if (app) {
+      var nut = LA_ANDROID
+        ? '<a class="btn-out cai-btn" href="intent://' + esc(location.host + location.pathname) + '#Intent;scheme=https;package=com.android.chrome;end">Mở bằng Chrome</a>'
+        : '<button type="button" class="btn-out cai-btn" data-act="chepLinkApp">Chép link app</button>';
+      return '<div class="cai-app canh" id="caiApp"><strong>Đang mở trong ' + esc(app) + '</strong>' +
+        '<span>Google không cho đăng nhập Gmail trong trình duyệt của ' + esc(app) + '. ' +
+        (LA_ANDROID ? 'Bấm nút dưới để mở bằng Chrome.' : 'Bấm ⋯ ở góc phải trên → <b>Mở bằng trình duyệt</b>, hoặc chép link rồi dán vào Safari.') + '</span>' + nut + '</div>';
+    }
+    if (daCai()) return '';
+    if (moiCai) return '<div class="cai-app" id="caiApp"><strong>Cài FULLLAND APP lên màn hình chính</strong><span>Mở nhanh như app thật, không cần vào trình duyệt.</span>' +
+      '<button type="button" class="btn-out cai-btn" data-act="caiApp">Cài app</button></div>';
+    if (LA_IOS) return '<div class="cai-app" id="caiApp"><strong>Cài FULLLAND APP lên màn hình chính</strong>' +
+      '<span>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) → <b>Thêm vào MH chính</b> → <b>Thêm</b>. Sau đó mở app từ biểu tượng FULLLAND và đăng nhập.</span></div>';
+    if (LA_ANDROID) return '<div class="cai-app" id="caiApp"><strong>Cài FULLLAND APP lên màn hình chính</strong>' +
+      '<span>Mở bằng Chrome → menu <b>⋮</b> → <b>Thêm vào màn hình chính</b>.</span></div>';
+    return '';
+  }
+
   function manDangNhap() {
     ve('<div class="scr login"><div class="login-top"><h1 style="margin:0"><span class="logo-wrap"><img src="logo.png" alt="Logo FULLLAND – Property Search Assistant"></span></h1></div>' +
-      '<div class="login-sheet"><h2>Đăng nhập để tiếp tục</h2><div id="loginMsg"></div>' +
+      '<div class="login-sheet">' + khungCaiApp() + '<h2>Đăng nhập để tiếp tục</h2><div id="loginMsg"></div>' +
       '<button type="button" class="btn-primary" id="btnLogin" data-act="login">' + IC.mail + 'Đăng nhập bằng Gmail</button>' +
       '<div class="copyright">' + IC.lock + '<span>Một sản phẩm bản quyền của FULLLAND</span></div></div></div>');
     if (S.thongBaoDangNhap) { baoDangNhap(S.thongBaoDangNhap, true); S.thongBaoDangNhap = ''; }
@@ -556,6 +590,8 @@
     if (act === 'retry') { S.data = {}; return route(); }
     if (act === 'copyCt') return chep(vanBanCan(S.ct.r, S.ct.j.donVi, S.ct.duAn));
     if (act === 'share') return chiaSeAnh();
+    if (act === 'chepLinkApp') return chep(linkGoc(), 'Đã chép link. Mở Safari, dán vào ô địa chỉ', 4000);
+    if (act === 'caiApp') { if (moiCai) { moiCai.prompt(); moiCai.userChoice.then(function () { moiCai = null; var o = document.getElementById('caiApp'); if (o) o.remove(); }); } return; }
     if (act === 'lienHeAd') { // chép sẵn nội dung rồi để link mở khung chat Zalo của admin
       if (!sdtAdmin(S.ct.j)) { e.preventDefault(); return toast('Bảng hàng này chưa có SĐT admin'); }
       return chep(vanBanLienHeAd(), 'Đã chép nội dung. Trong Zalo: nhấn giữ ô chat → Dán → Gửi', 4500);

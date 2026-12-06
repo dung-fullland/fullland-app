@@ -24,6 +24,11 @@ body.wide #app { max-width: 1280px; }
 .logo-wrap img { display: block; width: 178px; height: 178px; margin: -2.5px; }
 .login-sheet { background: #fff; border-radius: 28px 28px 0 0; padding: 32px 28px calc(40px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 18px; }
 .login-sheet h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.cai-app { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--navy-soft); color: var(--navy); font-size: 14px; line-height: 1.45; }
+.cai-app strong { font-size: 15px; }
+.cai-app span { color: var(--text); }
+.cai-app.canh { background: #FFF4E5; color: #9A4A00; border: 1px solid #F3C98B; }
+.cai-btn { margin-top: 4px; height: 44px; font-weight: 700; text-decoration: none; }
 .btn-primary { height: 56px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; }
 .btn-primary:disabled { opacity: .6; }
 .copyright { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); padding-top: 16px; border-top: 1px solid var(--line); }
