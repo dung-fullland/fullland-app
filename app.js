@@ -349,7 +349,7 @@
         '<div class="tags">' + (ma ? '<span class="tag grey">' + esc(ma) + '</span>' : '') + (r.loaiCan ? '<span class="tag">' + esc(r.loaiCan) + '</span>' : '') +
         (r.dienTich ? '<span class="tag">' + soGon(r.dienTich) + ' m²</span>' : '') + (r.phi ? '<span class="tag or">' + esc(r.phi) + '</span>' : '') + '</div>' +
         '<span class="desc">' + esc([r.phanKhu, r.huong ? 'Hướng ' + r.huong : '', r.view].filter(Boolean).join(' · ')) + '</span>' +
-        '<div class="two-btn"><button type="button" class="btn-out" data-ct="' + esc(r.key) + '">Xem ảnh</button><button type="button" class="btn-fill" data-copy="' + esc(r.key) + '">Chép thông tin</button></div></div></article>';
+        '<div class="two-btn"><button type="button" class="btn-out" data-ct="' + esc(r.key) + '">Chi tiết căn</button><button type="button" class="btn-fill" data-copy="' + esc(r.key) + '">Chép thông tin</button></div></div></article>';
     }).join('') : '<div class="empty">Không tìm thấy căn phù hợp.</div>';
     var list = document.getElementById('kqList'); list.innerHTML = html;
     quanSatAnh(duAn, loai, list);
