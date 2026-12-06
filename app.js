@@ -21,7 +21,7 @@
     anh: {},             // danh sách ảnh theo căn
     img: {},             // ảnh đã tải (promise)
     f: {},               // bộ lọc theo màn
-    ct: { tab: 'canva', idx: 0 },
+    ct: { tab: 'can', idx: 0 },
     tc: null
   };
 
@@ -401,9 +401,10 @@
     layDuAn().then(function () { return timCan(duAn, loai, key); }).then(function (o) {
       var r = o.r, j = o.j;
       if (!r) return go('#/kq/' + encodeURIComponent(duAn) + '/' + loai, true);
-      // Tab Ảnh Canva luôn có (trừ Thuê chung cư). Quản trị: tab trống Canva thì mở sẵn Ảnh căn. Sale: Canva hiện lời nhắn liên hệ admin.
-      var coTabCv = loai !== 'thueCC', chiAnhCan = !coTabCv || coCanva(j, loai) && !r.coCanva && r.coAnh;
-      if (chiAnhCan || S.ct.key !== key) S.ct = { key: key, tab: chiAnhCan ? 'can' : 'canva', idx: 0 };
+      // Khung mặc định: Ảnh căn (trái, mở sẵn) · Ảnh Canva (phải, trừ Thuê chung cư). Sale bấm Canva → lời nhắn liên hệ admin.
+      // Riêng Quản trị: căn chưa có ảnh căn mà có Canva thì mở sẵn Canva.
+      var coTabCv = loai !== 'thueCC', moCanva = coTabCv && coCanva(j, loai) && r.coCanva && !r.coAnh;
+      if (!coTabCv || S.ct.key !== key) S.ct = { key: key, tab: moCanva ? 'canva' : 'can', idx: 0 };
       var nh = j.nhan || {};
       function dong(k, v) { return v ? '<span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span>' : ''; }
       var info = dong('Mã căn', laQT() && r.maCan ? r.maCan : r.maCanMG) + dong(nh.phanKhu || 'Phân khu', r.phanKhu) + dong(nh.loaiCan || 'Loại căn', r.loaiCan) +
@@ -417,8 +418,8 @@
         '<main class="dt-body"><div class="row-sb" style="align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#55617A">Mã check</span>' +
         '<span style="font-size:26px;font-weight:800;letter-spacing:.1em;color:#0B3A82">' + esc(r.maCheck || '—') + '</span></div>' +
         '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:22px;font-weight:800;color:#0B3A82">' + giaText(r.gia, j.donVi) + '</span>' + (r.phi ? '<span class="tag or" style="font-size:12px;font-weight:700">' + esc(r.phi) + '</span>' : '') + '</div></div>' +
-        '<div class="seg' + (coTabCv ? '' : ' one') + '" role="group" aria-label="Chọn loại ảnh">' + (coTabCv ? '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>' : '') +
-        '<button type="button" data-seg="can" aria-pressed="' + (S.ct.tab === 'can') + '">Ảnh căn</button></div>' +
+        '<div class="seg' + (coTabCv ? '' : ' one') + '" role="group" aria-label="Chọn loại ảnh"><button type="button" data-seg="can" aria-pressed="' + (S.ct.tab === 'can') + '">Ảnh căn</button>' +
+        (coTabCv ? '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>' : '') + '</div>' +
         '<div id="ctAnh"></div><div class="info">' + info + '</div><div class="lockline">' + IC.lock + '<span>' + lock + '</span></div>' +
         '<span style="font-size:12px;color:#55617A;text-align:center">Cập nhật lúc ' + esc(new Date(j.capNhat || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) + '</span></main>' +
         '<div class="bottom-bar"><button type="button" class="btn-out" data-act="copyCt">Chép thông tin</button><button type="button" class="btn-fill" data-act="share">Chia sẻ ảnh</button></div></div>');
