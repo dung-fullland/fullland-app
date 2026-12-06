@@ -142,6 +142,7 @@ body.wide .tabs, body.wide .filters { max-width: 720px; }
 .info .v { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .lockline { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .lockline strong { color: var(--text); }
+.btn-zalo { height: 48px; border-radius: 12px; gap: 8px; font-size: 15px; font-weight: 700; text-decoration: none; }
 .bottom-bar { position: sticky; bottom: 0; padding: 12px 16px calc(18px + var(--safe-bottom)); background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .bottom-bar .btn-out, .bottom-bar .btn-fill { height: 48px; border-radius: 12px; font-size: 15px; font-weight: 700; }
 
@@ -171,4 +172,4 @@ table.sheet a.ma { font-weight: 700; color: var(--navy); }
 .sheet-overlay { position: fixed; inset: 0; background: rgba(15,26,46,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
 .sheet-panel { width: 100%; max-width: 480px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .sheet-panel .em { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
-.toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-bottom)); transform: translateX(-50%); background: #0F1A2E; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 60; }
+.toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-bottom)); transform: translateX(-50%); background: #0F1A2E; color: #fff; padding: 10px 16px; border-radius: 18px; font-size: 14px; z-index: 60; width: max-content; max-width: calc(100% - 32px); text-align: center; line-height: 1.4; }

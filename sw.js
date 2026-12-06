@@ -1,5 +1,5 @@
 /* FULLLAND APP – service worker: mở app nhanh, vẫn hiện khung khi mạng yếu. */
-var V = 'fullland-v6';
+var V = 'fullland-v7';
 var FILES = ['./', 'index.html', 'app.css', 'app.js', 'config.js', 'manifest.webmanifest', 'logo.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

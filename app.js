@@ -36,6 +36,7 @@
     down: svg('<path d="M6 9l6 6 6-6"/>', 16, 2.6),
     mail: svg('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>', 22),
     lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 16),
+    chat: svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>', 18),
     clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 18),
     search: svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 20),
     refresh: svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', 16),
@@ -59,17 +60,18 @@
   function tenDuAn(ma) { var d = (S.duAn || []).filter(function (x) { return x.ma === ma; })[0]; return d ? d.ten : ma; }
   function ganTen(ma) { return tenDuAn(ma).replace(/^Vinhomes\s+/, ''); }
   function go(h, thay) { if (thay) location.replace(h); else location.hash = h; }
-  function toast(t) {
+  function toast(t, ms) {
     var el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 1800);
+    setTimeout(function () { el.remove(); }, ms || 1800);
   }
-  function chep(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { toast('Đã chép thông tin căn'); }, function () { chepCu(text); });
-    chepCu(text);
+  function chep(text, bao, ms) {
+    bao = bao || 'Đã chép thông tin căn';
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { toast(bao, ms); }, function () { chepCu(text, bao, ms); });
+    chepCu(text, bao, ms);
   }
-  function chepCu(text) {
+  function chepCu(text, bao, ms) {
     var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('Đã chép thông tin căn'); } catch (e) { toast('Không chép được'); }
+    try { document.execCommand('copy'); toast(bao || 'Đã chép thông tin căn', ms); } catch (e) { toast('Không chép được'); }
     ta.remove();
   }
 
@@ -388,6 +390,11 @@
       r.view ? 'View: ' + r.view : '', r.noiThat ? 'Nội thất: ' + r.noiThat : '', 'Giá: ' + giaText(r.gia, dv) + (r.phi ? ' (' + r.phi + ')' : '')
     ].filter(Boolean).join('\n');
   }
+  // SĐT admin của bảng hàng = số điện thoại trong ô "Liên hệ admin" (tab BẢNG HÀNG, cột F) → mỗi bảng một admin.
+  function sdtAdmin(j) { return (String(j && j.lienHe || '').match(/0\d{9,10}/) || [''])[0]; }
+  function vanBanLienHeAd() {
+    return 'Sale bán hàng cần hỗ trợ thông tin căn hộ\n' + vanBanCan(S.ct.r, S.ct.j.donVi, S.ct.duAn) + (S.user && S.user.ten ? '\nSale: ' + S.user.ten : '');
+  }
 
   // Ảnh Canva có mã căn thật: chỉ hiện khi máy chủ cho phép (Sale không xem). Thuê chung cư không có ảnh Canva.
   function coCanva(j, loai) { return loai !== 'thueCC' && j.xemCanva !== false; }
@@ -421,6 +428,7 @@
         '<div class="seg' + (coTabCv ? '' : ' one') + '" role="group" aria-label="Chọn loại ảnh"><button type="button" data-seg="can" aria-pressed="' + (S.ct.tab === 'can') + '">Ảnh căn</button>' +
         (coTabCv ? '<button type="button" data-seg="canva" aria-pressed="' + (S.ct.tab === 'canva') + '">Ảnh Canva</button>' : '') + '</div>' +
         '<div id="ctAnh"></div><div class="info">' + info + '</div><div class="lockline">' + IC.lock + '<span>' + lock + '</span></div>' +
+        '<a class="btn-out btn-zalo" data-act="lienHeAd" href="' + (sdtAdmin(j) ? 'https://zalo.me/' + sdtAdmin(j) : '#') + '" target="_blank" rel="noopener">' + IC.chat + '<span>Liên hệ Admin quản lý sản phẩm</span></a>' +
         '<span style="font-size:12px;color:#55617A;text-align:center">Cập nhật lúc ' + esc(new Date(j.capNhat || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) + '</span></main>' +
         '<div class="bottom-bar"><button type="button" class="btn-out" data-act="copyCt">Chép thông tin</button><button type="button" class="btn-fill" data-act="share">Chia sẻ ảnh</button></div></div>');
       S.ct.r = r; S.ct.j = j; S.ct.duAn = duAn; S.ct.loai = loai;
@@ -432,7 +440,7 @@
     var r = S.ct.r, co = S.ct.tab === 'canva' ? r.coCanva : r.coAnh;
     var oTrong = function (t) { return '<div class="big-img img-ph none" style="height:340px">' + (S.ct.tab === 'canva' ? IC.doc : IC.image) + '<span>' + t + '</span></div>'; };
     if (S.ct.tab === 'canva' && !coCanva(S.ct.j, S.ct.loai)) { // Sale: ảnh Canva có mã căn thật → nhắn liên hệ admin
-      var lh = String(S.ct.j.lienHe || ''), sdt = (lh.match(/0\d{9,10}/) || [''])[0];
+      var lh = String(S.ct.j.lienHe || ''), sdt = sdtAdmin(S.ct.j);
       S.ct.src = '';
       el.innerHTML = oTrong('Liên hệ admin ' + (sdt ? '<a href="tel:' + sdt + '" style="color:#0B3A82;font-weight:700">' + sdt + '</a>' : esc(lh)) + ' cung cấp ảnh chỉ căn');
       return;
@@ -548,6 +556,10 @@
     if (act === 'retry') { S.data = {}; return route(); }
     if (act === 'copyCt') return chep(vanBanCan(S.ct.r, S.ct.j.donVi, S.ct.duAn));
     if (act === 'share') return chiaSeAnh();
+    if (act === 'lienHeAd') { // chép sẵn nội dung rồi để link mở khung chat Zalo của admin
+      if (!sdtAdmin(S.ct.j)) { e.preventDefault(); return toast('Bảng hàng này chưa có SĐT admin'); }
+      return chep(vanBanLienHeAd(), 'Đã chép nội dung. Trong Zalo: nhấn giữ ô chat → Dán → Gửi', 4500);
+    }
     if (t.hasAttribute('data-bang')) {
       var duAn = t.closest('.tiles').getAttribute('data-duan'), loai = t.getAttribute('data-bang');
       return go((laQT() ? '#/che-do/' : '#/kq/') + encodeURIComponent(duAn) + '/' + loai);
